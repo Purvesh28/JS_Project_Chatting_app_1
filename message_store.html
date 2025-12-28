@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Simple Chat App</title>
+<style>
+body {
+    background: #1e3cff;
+    font-family: Arial;
+}
+
+#chatBox {
+    width: 400px;
+    height: 500px;
+    background: white;
+    margin: 50px auto;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+header {
+    background: #007bff;
+    color: white;
+    padding: 10px;
+    text-align: center;
+}
+
+#messages {
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+}
+
+.msg {
+    max-width: 70%;
+    padding: 8px 12px;
+    margin: 6px 0;
+    border-radius: 12px;
+    font-size: 14px;
+    word-wrap: break-word;
+}
+
+.right {
+    background: #dcf8c6;
+    margin-left: auto;
+    text-align: right;
+}
+
+.left {
+    background: #f1f1f1;
+    margin-right: auto;
+    text-align: left;
+}
+
+.user1 {
+    background: #dcf8c6;
+    align-self: flex-end;
+}
+
+.user2 {
+    background: #f1f1f1;
+    align-self: flex-start;
+}
+
+.controls {
+    display: flex;
+    padding: 10px;
+    gap: 5px;
+}
+
+input {
+    flex: 1;
+    padding: 8px;
+}
+
+button {
+    padding: 8px 12px;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div id="chatBox">
+    <header>
+        Chat App  
+        <br>
+        <select id="userSelect">
+            <option value="user1">User 1</option>
+            <option value="user2">User 2</option>
+        </select>
+    </header>
+
+    <div id="messages"></div>
+
+    <div class="controls">
+        <input type="text" id="messageInput" placeholder="Type message...">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script>
+const messagesDiv = document.getElementById("messages");
+const input = document.getElementById("messageInput");
+const userSelect = document.getElementById("userSelect");
+
+let chatData = JSON.parse(localStorage.getItem("chatMessages")) || [];
+
+function renderMessages() {
+    messagesDiv.innerHTML = "";
+
+    chatData.forEach(msg => {
+        const div = document.createElement("div");
+
+        // if message sender === selected user → right side
+        if (msg.user === userSelect.value) {
+            div.className = "msg right";
+        } else {
+            div.className = "msg left";
+        }
+
+        div.textContent = msg.text;
+        messagesDiv.appendChild(div);
+    });
+
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+
+function sendMessage() {
+    if (input.value.trim() === "") return;
+
+    chatData.push({
+        user: userSelect.value,
+        text: input.value
+    });
+
+    localStorage.setItem("chatMessages", JSON.stringify(chatData));
+    input.value = "";
+    renderMessages();
+}
+
+input.addEventListener("keyup", e => {
+    if (e.key === "Enter") sendMessage();
+});
+
+userSelect.addEventListener("change", renderMessages);
+
+renderMessages();
+</script>
+
+
+</body>
+</html>
